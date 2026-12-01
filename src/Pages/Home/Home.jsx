@@ -3,12 +3,11 @@ import { AT_FEATURES, USER_FEATURES } from "../../utils/constants";
 import Icon from "../../components/Icon/Icon";
 import SessionNav from "../../components/SessionNav/SessionNav";
 import ThemeToggle from "../../components/ThemeToggle/ThemeToggle";
+import Footer from "../../components/Footer/Footer";
 
 function BrandMark({ className = "h-11 w-11" }) {
   return (
-    <div
-      className={`flex ${className} items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20`}
-    >
+    <div className={`flex ${className} items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-primary/20`}>
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
         <path d="M12 6 6.5 17M12 6l5.5 11M6.5 17h11" opacity=".7" />
         <circle cx="12" cy="6" r="2.4" fill="currentColor" />
@@ -78,71 +77,74 @@ function RoleCard ({ title, description, detail, to, cta, icon, featured }) {
 
 export default function Home () {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background font-sans">
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav className="flex items-center justify-between py-5">
-          <Link to="/" className="flex items-center gap-3">
-            <BrandMark/>
-            <div>
-              <span className="block text-xl font-extrabold tracking-tight text-text">RedAT</span>
-              <span className="hidden text-[11px] tracking-wide text-text-secondary sm:block">Red de Acompañamiento Terapéutico</span>
+    <>
+      <main className="relative min-h-screen overflow-hidden bg-background font-sans">
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <nav className="flex items-center justify-between py-5">
+            <Link to="/" className="flex items-center gap-3">
+              <BrandMark/>
+              <div>
+                <span className="block text-xl font-extrabold tracking-tight text-text">RedAT</span>
+                <span className="hidden text-[11px] tracking-wide text-text-secondary sm:block">Red de Acompañamiento Terapéutico</span>
+              </div>
+            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle/>
+              <SessionNav/>
             </div>
-          </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle/>
-            <SessionNav/>
-          </div>
-        </nav>
-        <section className="mx-auto max-w-4xl py-20 sm:py-28 lg:py-32">
-          <div className="text-center">
-            <h2 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-text sm:text-6xl lg:text-7xl">
-              Conectar para
-              <span className="relative mx-auto mt-1 block w-fit text-primary">
-                acompañar mejor
-                <svg className="absolute -bottom-4 left-0 h-2 w-full text-secondary/60" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                  <path d="M2 5c40-4 100-4 196 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-                </svg>
-              </span>
-            </h2>
-            <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-text-secondary sm:text-lg">
-              Un espacio para acercar a quienes necesitan acompañamiento terapéutico con los profesionales que lo brindan, y facilitarles a estos la organización de cada proceso
-            </p>
-            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link to="/registerClient" className="group inline-flex items-center justify-center gap-3 rounded-xl bg-primary px-7 py-4 font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
-                Busco acompañamiento
-              </Link>
-              <Link to="/registerAT" className="inline-flex items-center justify-center rounded-xl border border-border bg-surface px-7 py-4 font-semibold text-text transition-colors hover:border-primary/50 hover:text-primary">
-                Soy profesional AT
-              </Link>
+          </nav>
+          <section className="mx-auto max-w-4xl py-20 sm:py-28 lg:py-32">
+            <div className="text-center">
+              <h2 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-text sm:text-6xl lg:text-7xl">
+                Conectar para
+                <span className="relative mx-auto mt-1 block w-fit text-primary">
+                  acompañar mejor
+                  <svg className="absolute -bottom-4 left-0 h-2 w-full text-secondary/60" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                    <path d="M2 5c40-4 100-4 196 0" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
+                  </svg>
+                </span>
+              </h2>
+              <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-text-secondary sm:text-lg">
+                Un espacio para acercar a quienes necesitan acompañamiento terapéutico con los profesionales que lo brindan, y facilitarles a estos la organización de cada proceso
+              </p>
+              <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link to="/registerClient" className="group inline-flex items-center justify-center gap-3 rounded-xl bg-primary px-7 py-4 font-semibold text-white shadow-lg shadow-primary/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+                  Busco acompañamiento
+                </Link>
+                <Link to="/registerAT" className="inline-flex items-center justify-center rounded-xl border border-border bg-surface px-7 py-4 font-semibold text-text transition-colors hover:border-primary/50 hover:text-primary">
+                  Soy profesional AT
+                </Link>
+              </div>
             </div>
-          </div>
-        </section>
-        <section className="border-t border-border-strong py-16">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="text-pretty mt-3 text-3xl font-bold tracking-tight text-text sm:text-4xl">
-              Todo el acompañamiento, en un solo lugar
-            </h2>
-          </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <FeaturePanel highlighted description="Para quien busca acompañamiento" title="Encontrá al profesional indicado" items={USER_FEATURES}/>
-            <FeaturePanel description="Para acompañantes terapéuticos" title="Gestioná cada acompañamiento" items={AT_FEATURES}/>
-          </div>
-        </section>
-        <section className="border-t border-border-strong py-16">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-text sm:text-4xl">
-              ¿Cómo querés formar parte de RedAT?
-            </h2>
-            <p className="mt-3 text-text-secondary">
-              Elegí el perfil que mejor se adapte a lo que necesitás
-            </p>
-          </div>
-          <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
-            <RoleCard featured icon="users" detail="Para familias y pacientes" title="Busco un acompañante terapéutico" description="Explorá perfiles profesionales y encontrá opciones que se ajusten a tus necesidades de acompañamiento" to="/registerClient" cta="Crear cuenta"/>
-            <RoleCard icon="user" detail="Para acompañantes terapéuticos" title="Quiero ofrecer mis servicios como AT" description="Creá tu perfil profesional para presentar tu experiencia y gestionar el tratamiento" to="/registerAT" cta="Crear perfil profesional"/>
-          </div>
-        </section>
-      </div>
-    </main>
+          </section>
+          <section className="border-t border-border-strong py-16">
+            <div className="mx-auto mb-12 max-w-2xl text-center">
+              <h2 className="text-pretty mt-3 text-3xl font-bold tracking-tight text-text sm:text-4xl">
+                Todo el acompañamiento, en un solo lugar
+              </h2>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <FeaturePanel highlighted description="Para quien busca acompañamiento" title="Encontrá al profesional indicado" items={USER_FEATURES}/>
+              <FeaturePanel description="Para acompañantes terapéuticos" title="Gestioná cada acompañamiento" items={AT_FEATURES}/>
+            </div>
+          </section>
+          <section className="border-t border-border-strong py-16">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-text sm:text-4xl">
+                ¿Cómo querés formar parte de RedAT?
+              </h2>
+              <p className="mt-3 text-text-secondary">
+                Elegí el perfil que mejor se adapte a lo que necesitás
+              </p>
+            </div>
+            <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
+              <RoleCard featured icon="users" detail="Para familias y pacientes" title="Busco un acompañante terapéutico" description="Explorá perfiles profesionales y encontrá opciones que se ajusten a tus necesidades de acompañamiento" to="/registerClient" cta="Crear cuenta"/>
+              <RoleCard icon="user" detail="Para acompañantes terapéuticos" title="Quiero ofrecer mis servicios como AT" description="Creá tu perfil profesional para presentar tu experiencia y gestionar el tratamiento" to="/registerAT" cta="Crear perfil profesional"/>
+            </div>
+          </section>
+        </div>
+      </main>
+      <Footer/>
+    </>
   );
 }
