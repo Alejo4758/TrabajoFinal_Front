@@ -66,8 +66,8 @@ export default function RegisterAT() {
 
     if (!data.password) {
       errors.password = "La contraseña es obligatoria";
-    } else if (data.password.length < 8) {
-      errors.password = "La contraseña debe tener al menos 8 caracteres";
+    } else if (!isStrongPassword(data.password)) {
+      errors.password = "La contraseña no cumple con todos los requisitos de seguridad";
     }
 
     if (!data.confirmPassword) {
