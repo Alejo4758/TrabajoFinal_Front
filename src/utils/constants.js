@@ -173,3 +173,15 @@ export const COLORS = [
   "#e11d48",
   "#0284c7",
 ];
+
+export const PASSWORD_RULES = [
+  { id: "length", label: "Al menos 8 caracteres", test: (pwd) => pwd.length >= 8 },
+  { id: "upper", label: "Una letra mayúscula (A-Z)", test: (pwd) => /[A-Z]/.test(pwd) },
+  { id: "lower", label: "Una letra minúscula (a-z)", test: (pwd) => /[a-z]/.test(pwd) },
+  { id: "number", label: "Un número (0-9)", test: (pwd) => /\d/.test(pwd) },
+  { id: "special", label: "Un carácter especial (!@#$%...)", test: (pwd) => /[^A-Za-z0-9\s]/.test(pwd) },
+  { id: "noSpaces", label: "Sin espacios en blanco", test: (pwd) => !/\s/.test(pwd) },
+];
+
+export const isStrongPassword = (password) =>
+  PASSWORD_RULES.every((rule) => rule.test(password));

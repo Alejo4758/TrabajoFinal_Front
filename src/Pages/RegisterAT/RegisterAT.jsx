@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { registerAT } from "../../services/authService";
-import { EMAIL_REGEX } from "../../utils/constants";
+import { EMAIL_REGEX, PASSWORD_RULES, isStrongPassword} from "../../utils/constants";
 import FormField from "../../components/FormField/FormField";
 import Icon from "../../components/Icon/Icon";
 
@@ -21,6 +21,7 @@ function BrandMark({ className = "h-11 w-11" }) {
 export default function RegisterAT() {
   const navigate = useNavigate ();
 
+
   const [formData, setFormData] = useState ({ name: "", lastName: "", dateOfBirth: "", documentType: "", documentNumber: "", email: "", password: "", confirmPassword: "", rol: "AT" });
   const [credentials, setCredentials] = useState (null);
   const [error, setError] = useState (null);
@@ -30,6 +31,19 @@ export default function RegisterAT() {
   const [touched, setTouched] = useState ({});
   const [showPassword, setShowPassword] = useState (false);
   const [showConfirmPassword, setShowConfirmPassword] = useState (false);
+
+    const passwordChecks = PASSWORD_RULES.map((rule) => ({
+    ...rule,
+    passed: rule.test(formData.password),
+  }));
+  const passedCount = passwordChecks.filter((r) => r.passed).length;
+
+  const strengthLabel =
+    passedCount <= 2 ? "Débil" : passedCount <= 4 ? "Media" : passedCount < PASSWORD_RULES.length ? "Casi lista" : "Segura";
+
+  const strengthColor =
+    passedCount <= 2 ? "bg-red-500" : passedCount <= 4 ? "bg-amber-500" : passedCount < PASSWORD_RULES.length ? "bg-blue-500" : "bg-green-600";
+
 
   const validate = (data, file = credentials) => {
     const errors = {};
@@ -54,8 +68,8 @@ export default function RegisterAT() {
 
     if (!data.password) {
       errors.password = "La contraseña es obligatoria";
-    } else if (data.password.length < 8) {
-      errors.password = "La contraseña debe tener al menos 8 caracteres";
+    } else if (!isStrongPassword(data.password)) {
+      errors.password = "La contraseña no cumple con todos los requisitos de seguridad";
     }
 
     if (!data.confirmPassword) {
@@ -241,7 +255,41 @@ export default function RegisterAT() {
                       }
                     />
                   </div>
+                  
                 </fieldset>
+                      {formData.password.length > 0 && (
+  <div className="sm:col-span-2 rounded-xl border border-border bg-surface-alt p-4 space-y-3">
+    <div className="flex items-center justify-between text-xs font-medium">
+      <span className="text-text-secondary">Seguridad de la contraseña</span>
+      <span className={passedCount === PASSWORD_RULES.length ? "text-green-700 font-semibold" : "text-text-secondary"}>
+        {strengthLabel}
+      </span>
+    </div>
+
+    {/* Barra de progreso */}
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+      <div
+        className={`h-full transition-all duration-300 ${strengthColor}`}
+        style={{ width: `${(passedCount / PASSWORD_RULES.length) * 100}%` }}
+      />
+    </div>
+
+    {/* Lista de requisitos */}
+    <ul className="grid gap-1.5 sm:grid-cols-2 text-xs">
+      {passwordChecks.map((rule) => (
+        <li
+          key={rule.id}
+          className={`flex items-center gap-2 transition-colors ${
+            rule.passed ? "text-green-700 font-medium" : "text-text-muted"
+          }`}
+        >
+          <span aria-hidden="true">{rule.passed ? "✓" : "•"}</span>
+          <span>{rule.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
                 <fieldset className="space-y-5">
                   <div>
                     <legend className="text-lg font-bold text-text">
