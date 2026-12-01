@@ -42,7 +42,7 @@ const toDashboard = data => ({
       id: patient.id,
       name: fullName (patient),
       lastActivity: lastActivity ? formatRelativeTime (lastActivity) : "Sin actividad",
-      status: TREATMENT_STATUS_LABELS[patient.status] ?? "Activo",
+      status: TREATMENT_STATUS_LABELS[patient.status] ?? "En progreso",
       nextMeeting: nextMeeting ? `${formatDay (nextMeeting)} ${formatTime (nextMeeting)}` : null,
     };
   }),

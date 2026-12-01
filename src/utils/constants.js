@@ -123,7 +123,7 @@ export const RELATIONSHIP_LABELS = {
 
 // Estado de un acompañamiento (enum TreatmentStatus del backend)
 export const TREATMENT_STATUS_LABELS = {
-  ACTIVE: "Activo",
+  ACTIVE: "En progreso",
   PAUSED: "En pausa",
   FINISHED: "Finalizado"
 };

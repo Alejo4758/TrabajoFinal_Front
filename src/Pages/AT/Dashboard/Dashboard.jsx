@@ -103,7 +103,7 @@ export default function Dashboard () {
   const stats = useMemo (() => {
     if (!data) return null;
     return {
-      activePatients: data.patients.filter (p => p.status === "Activo").length,
+      activePatients: data.patients.filter (p => p.status === "En progreso").length,
       todayMeetings: data.appointments.filter (a => a.day === "Hoy").length,
     };
   }, [data]);
@@ -146,7 +146,7 @@ export default function Dashboard () {
             </Link>
           )}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard icon="users" label="Pacientes activos" value={String(stats.activePatients)} detail="Acompañamientos en curso"/>
+            <StatCard icon="users" label="Pacientes en progreso" value={String(stats.activePatients)} detail="Acompañamientos en curso"/>
             <StatCard icon="user" label="Solicitudes pendientes" value={String(data.pendingRequests)} detail="Esperan tu respuesta"/>
             <StatCard icon="chat" label="Mensajes sin leer" value={String(data.unreadMessages)} detail="Conversaciones pendientes"/>
             <StatCard icon="calendar" label="Encuentros de hoy" value={String(stats.todayMeetings)} detail="En tu agenda de hoy"/>
@@ -185,8 +185,8 @@ export default function Dashboard () {
                           </div>
                         </div>
                         <div className="text-left sm:text-right">
-                          <span className={`inline-flex items-center gap-2 text-xs font-medium ${patient.status === "Activo" ? "text-success" : "text-text-muted"}`}>
-                            <span className={`size-2 rounded-full ${patient.status === "Activo" ? "bg-success" : "bg-text-muted"}`}/>
+                          <span className={`inline-flex items-center gap-2 text-xs font-medium ${patient.status === "En progreso" ? "text-success" : "text-text-muted"}`}>
+                            <span className={`size-2 rounded-full ${patient.status === "En progreso" ? "bg-success" : "bg-text-muted"}`}/>
                             {patient.status}
                           </span>
                           <p className="mt-1 text-xs text-text-muted">
