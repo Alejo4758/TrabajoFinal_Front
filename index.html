@@ -1,8 +1,18 @@
 <!doctype html>
 <html lang="es">
   <head>
+    <meta name="color-scheme" content="light dark"/>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem ("redat_theme");
+          var dark = saved === "dark" || (saved !== "light" && window.matchMedia ("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add ("dark");
+        } catch (e) {}
+      })();
+    </script>
     <title>RedAT</title>
   </head>
   <body>
