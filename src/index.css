@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Variante dark: Tailwind la usa para las clases dark:*. Se activa con la clase "dark" en <html>
+   (la pone ThemeProvider; el script de index.html la pone antes del primer render) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --color-danger: #dc2626;
     --color-danger-light: #fef2f2;
@@ -30,6 +34,91 @@
        las páginas con barra lo usan en lugar de h-dvh / min-h-screen para no generar scroll de más */
     --spacing-navbar: 4rem;
     --spacing-page: calc(100dvh - var(--spacing-navbar));
+}
+
+/* ───────────── Modo oscuro ─────────────
+   Los tokens de @theme son variables CSS (var(--color-surface), etc.), así que alcanza con
+   redefinirlos bajo .dark: todo lo que usa bg-surface, text-text, border-border... cambia solo.
+   Va dentro de @media screen: al imprimir (Exportar PDF = window.print) se usan siempre los colores claros. */
+:root { color-scheme: light; }
+
+/* Durante el cambio de tema (ThemeProvider pone esta clase en <html>) se apagan las transiciones, para que los
+   elementos con transition-colors / transition-all no se queden "a mitad de camino" y titilen frente al resto */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
+}
+
+@media screen {
+    :root.dark {
+        color-scheme: dark; /* scrollbars, inputs y controles nativos oscuros */
+
+        --color-background: #0b1220;
+        --color-surface: #131c2e;
+        --color-surface-alt: #1b2740;
+
+        --color-border: #2d3b57;
+        --color-border-strong: #5f7399;
+
+        --color-text: #e8eef8;
+        --color-text-secondary: #b8c4d8;
+        --color-text-muted: #97a6bf;
+        --color-text-disabled: #64748b;
+
+        /* Los colores de marca se mantienen: bg-primary / bg-secundary llevan texto blanco
+           y siguen cumpliendo contraste. Solo cambian las versiones "light" (fondos suaves) */
+        --color-primary-light: #1b2f5e;
+        --color-secundary-light: #0f3a3a;
+        --color-danger-light: #3b1519;
+
+        /* Tonos suaves de la paleta de Tailwind que usan alertas y avisos (fondos y bordes) */
+        --color-red-50: #3b1519;
+        --color-red-100: #4a1a1f;
+        --color-red-200: #7f2a31;
+        --color-amber-50: #3a2a0a;
+        --color-amber-100: #4a350c;
+        --color-amber-300: #a16207;
+        --color-amber-400: #b4730d;
+        --color-emerald-100: #0f3a2a;
+        --color-gray-100: #1b2740;
+    }
+
+    /* Texto con color de marca o de estado: el azul / rojo / verde "fuerte" no se lee sobre fondo oscuro,
+       así que se aclara. Los fondos sólidos (bg-primary, bg-danger, bg-red-600...) no se tocan.
+       :where() deja la regla con la misma especificidad que la utilidad, por eso hover:, focus: y demás variantes
+       siguen ganando cuando corresponde. */
+    @layer utilities {
+        :where(.dark) .text-primary,
+        :where(.dark) .hover\:text-primary:hover,
+        :where(.dark) .group-hover\:text-primary:is(:where(.group):hover *) { color: #7cacff; }
+        :where(.dark) .text-secundary { color: #5eead4; }
+        :where(.dark) .text-danger,
+        :where(.dark) .text-red-600,
+        :where(.dark) .text-rose-600,
+        :where(.dark) .hover\:text-red-600:hover { color: #f87171; }
+        :where(.dark) .text-red-700 { color: #fca5a5; }
+        :where(.dark) .text-amber-600,
+        :where(.dark) .text-amber-800,
+        :where(.dark) .text-amber-900 { color: #fcd34d; }
+        :where(.dark) .text-emerald-600,
+        :where(.dark) .text-emerald-800 { color: #6ee7b7; }
+        :where(.dark) .text-sky-600 { color: #7dd3fc; }
+        :where(.dark) .text-gray-700 { color: var(--color-text-secondary); }
+        :where(.dark) .border-red-600,
+        :where(.dark) .focus\:border-red-600:focus { border-color: #f87171; }
+
+        /* Red de seguridad: fondos blancos y grises escritos a mano en pantallas viejas */
+        :where(.dark) .bg-white { background-color: var(--color-surface); }
+        :where(.dark) .bg-slate-50 { background-color: var(--color-surface-alt); }
+        :where(.dark) .text-slate-900,
+        :where(.dark) .text-slate-800 { color: var(--color-text); }
+        :where(.dark) .text-slate-600 { color: var(--color-text-secondary); }
+        :where(.dark) .text-slate-500,
+        :where(.dark) .text-slate-400 { color: var(--color-text-muted); }
+        :where(.dark) .border-slate-300 { border-color: var(--color-border); }
+        :where(.dark) .ring-slate-200 { --tw-ring-color: var(--color-border); }
+    }
 }
 
 /* Documento de los informes: el editor (TipTap) y la versión impresa usan los mismos estilos.

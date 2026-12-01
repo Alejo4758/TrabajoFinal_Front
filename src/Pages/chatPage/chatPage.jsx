@@ -454,7 +454,7 @@ export default function ChatPage() {
             </header>
 
             {/* Lista de Mensajes */}
-            <div className="flex-1 overflow-y-auto bg-slate-200 px-3 py-4 sm:px-6">
+            <div className="flex-1 overflow-y-auto bg-slate-200 px-3 py-4 dark:bg-background sm:px-6">
               <div className="flex min-h-full flex-col justify-end">
                 {loadingMessages ? (
                   <p className="py-10 text-center text-sm text-text-secondary">
@@ -483,7 +483,7 @@ export default function ChatPage() {
                       <Fragment key={msg.id}>
                         {startsDay && (
                           <div className="my-4 flex justify-center">
-                            <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-text-secondary shadow-sm">
+                            <span className="rounded-full bg-surface px-3 py-1 text-xs font-semibold text-text-secondary shadow-sm dark:bg-surface-alt">
                               {formatDayLabel(msg.createdAt)}
                             </span>
                           </div>
@@ -497,7 +497,7 @@ export default function ChatPage() {
                             className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-sm sm:max-w-[65%] ${
                               isMine
                                 ? "bg-primary text-white"
-                                : "bg-surface text-text"
+                                : "bg-surface text-text dark:bg-surface-alt"
                             } ${
                               endsGroup
                                 ? isMine

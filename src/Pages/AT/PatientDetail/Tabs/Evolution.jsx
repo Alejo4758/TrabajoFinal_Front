@@ -14,17 +14,7 @@ import {
 import { formatDate } from "../../../../utils/utils";
 import { compareSessions } from "../../../../services/sessionService";
 import { goalTarget } from "../../../../utils/boardModel";
-
-const LINE_COLORS = [
-  "#2563eb",
-  "#0f766e",
-  "#9333ea",
-  "#d97706",
-  "#db2777",
-  "#0891b2",
-  "#65a30d",
-  "#ea580c",
-];
+import { useChartTheme } from "../../../../hooks/useChartTheme";
 
 function getSessionGoals(session) {
   return (
@@ -83,6 +73,9 @@ function getValidLevel(value) {
 // readOnly: textos pensados para la red de apoyo (no para quien registra).
 // renderThread(target, options): hilo de aportes de cada objetivo. Lo pasan PatientDetail y el tablero.
 export default function Evolution({ patient, sessions = [], readOnly = false, renderThread }) {
+  // Colores del gráfico según el tema: Recharts los recibe como atributos SVG, no como clases de Tailwind
+  const chart = useChartTheme();
+  const LINE_COLORS = chart.series;
   const objectives = useMemo(
     () => getObjectives(patient, sessions),
     [patient.plan, sessions]
@@ -348,7 +341,7 @@ export default function Evolution({ patient, sessions = [], readOnly = false, re
 
         {/* ÁREA DEL GRÁFICO */}
         {visibleObjectives.length === 0 ? (
-          <div className="flex h-75 flex-col items-center justify-center rounded-lg border border-dashed border-border px-4 text-center">
+          <div className="flex h-[300px] flex-col items-center justify-center rounded-lg border border-dashed border-border px-4 text-center">
             <p className="font-medium">
               No hay objetivos seleccionados
             </p>
@@ -358,7 +351,7 @@ export default function Evolution({ patient, sessions = [], readOnly = false, re
           </div>
         ) : (
           <>
-            <div className="h-85 w-full">
+            <div className="h-[340px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={records}
@@ -371,12 +364,14 @@ export default function Evolution({ patient, sessions = [], readOnly = false, re
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke="#e2e8f0"
+                    stroke={chart.grid}
                   />
 
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: 11, fill: chart.tick }}
+                    tickLine={{ stroke: chart.axis }}
+                    axisLine={{ stroke: chart.axis }}
                     minTickGap={20}
                   />
 
@@ -385,10 +380,16 @@ export default function Evolution({ patient, sessions = [], readOnly = false, re
                     ticks={[1, 2, 3, 4, 5]}
                     allowDecimals={false}
                     width={35}
-                    tick={{ fontSize: 12 }}
+                    tick={{ fontSize: 12, fill: chart.tick }}
+                    tickLine={{ stroke: chart.axis }}
+                    axisLine={{ stroke: chart.axis }}
                   />
 
                   <Tooltip
+                    contentStyle={chart.tooltip.content}
+                    labelStyle={chart.tooltip.label}
+                    itemStyle={chart.tooltip.item}
+                    cursor={{ stroke: chart.axis }}
                     formatter={(value, name) => [
                       value == null ? "Sin valoración" : `${value}/5`,
                       name,
@@ -426,13 +427,13 @@ export default function Evolution({ patient, sessions = [], readOnly = false, re
                         dot={{
                           r: 5,
                           strokeWidth: 2,
-                          fill: "#ffffff",
+                          fill: chart.dotFill,
                         }}
                         activeDot={{
                           r: 7,
                           strokeWidth: 2,
                         }}
-                        connectNulls
+                        connectNulls={false}
                         isAnimationActive={false}
                       />
                     );
@@ -459,7 +460,7 @@ export default function Evolution({ patient, sessions = [], readOnly = false, re
                           LINE_COLORS[index % LINE_COLORS.length],
                       }}
                     />
-                    <span className="wrap-break-word">{objective.text}</span>
+                    <span className="break-words">{objective.text}</span>
                   </div>
                 );
               })}

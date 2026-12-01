@@ -3,6 +3,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { NAV_LINKS, ROLE_ROUTES, DEFAULT_ROUTE } from "../../utils/constants";
 import BrandMark from "../BrandMark/BrandMark";
 import Icon from "../Icon/Icon";
+import ThemeToggle from "../ThemeToggle/ThemeToggle";
 import NotificationBell from "../NotificationBell/NotificationBell";
 import UserMenu from "../UserMenu/UserMenu";
 
@@ -40,6 +41,8 @@ export default function Navbar () {
                     </ul>
                 </nav>
                 <span className="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden="true"/>
+                {/* Mismo aspecto que los demás botones de ícono de la barra */}
+                <ThemeToggle unstyled className={`${ICON_BUTTON} ${ICON_BUTTON_IDLE} cursor-pointer`}/>
                 <NotificationBell/>
                 <UserMenu/>
             </div>

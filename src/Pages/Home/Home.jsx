@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { AT_FEATURES, USER_FEATURES } from "../../utils/constants";
 import Icon from "../../components/Icon/Icon";
 import SessionNav from "../../components/SessionNav/SessionNav";
+import ThemeToggle from "../../components/ThemeToggle/ThemeToggle";
 
 function BrandMark({ className = "h-11 w-11" }) {
   return (
@@ -55,7 +56,7 @@ function RoleCard ({ title, description, detail, to, cta, icon, featured }) {
         <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${featured ? "bg-white/15 text-white" : "bg-primary/10 text-primary"}`}>
           <Icon name={icon} className="h-6 w-6"/>
         </div>
-        <div className={`rounded-full border p-2 transition-all duration-300 group-hover:translate-x-1 ${featured ? "border-white/40 group-hover:text-primary group-hover:bg-surface" : "border-border text-text-secondary group-hover:border-primary group-hover:bg-primary group-hover:text-white"}`}>
+        <div className={`rounded-full border p-2 transition-all duration-300 group-hover:translate-x-1 ${featured ? "border-white/40 group-hover:border-white group-hover:bg-white group-hover:text-primary-hover" : "border-border text-text-secondary group-hover:border-primary group-hover:bg-primary group-hover:text-white"}`}>
           <Icon name="arrow"/>
         </div>
       </div>
@@ -87,7 +88,10 @@ export default function Home () {
               <span className="hidden text-[11px] tracking-wide text-text-secondary sm:block">Red de Acompañamiento Terapéutico</span>
             </div>
           </Link>
-          <SessionNav/>
+          <div className="flex items-center gap-2">
+            <ThemeToggle/>
+            <SessionNav/>
+          </div>
         </nav>
         <section className="mx-auto max-w-4xl py-20 sm:py-28 lg:py-32">
           <div className="text-center">
