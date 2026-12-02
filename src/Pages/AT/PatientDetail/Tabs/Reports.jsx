@@ -12,6 +12,7 @@ import ActionButton from "../../../../components/AT/ActionButton/ActionButton";
 import Field from "../../../../components/AT/Field/Field";
 import Pill from "../../../../components/AT/Pill/Pill";
 import ReportEditor from "../../../../components/AT/ReportEditor/ReportEditor";
+import ReportSkeleton from "../../../../components/AT/ReportEditor/ReportSkeleton";
 import ReportChat from "../../../../components/AT/ReportEditor/ReportChat";
 import { PrintableReport } from "../../../../components/AT/ReportEditor/PrintableReport";
 
@@ -35,10 +36,6 @@ const emptyDocument = () => ({ id: null, title: "", titleTouched: false, html: "
 const isFinalReport = report => report?.status === REPORT_STATUS.FINAL;
 
 // ---------- Piezas de la vista ----------
-
-function Spinner () {
-  return <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"/>;
-}
 
 function CheckIcon () {
   return (
@@ -690,7 +687,7 @@ export default function Reports ({ patient }) {
                 aria-busy={generating}
                 className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {generating ? <><Spinner/> Generando borrador…</> : "✨ Generar borrador con IA"}
+                {generating ? "Generando borrador…" : "✨ Generar borrador con IA"}
               </button>
             </div>
 
@@ -731,7 +728,12 @@ export default function Reports ({ patient }) {
             </p>
           )}
 
-          <ReportEditor id={ids.editor} value={doc.html} onChange={handleHtmlChange} snippets={snippets} label={`Contenido de ${title || "el informe"}`} readOnly={chatSending || isFinal}/>
+          {/* Con el editor vacío, mientras la IA genera se muestra un esqueleto del documento en su lugar. Si ya hay contenido no se
+              oculta (podría ser trabajo del AT): el editor queda bloqueado hasta que termine, igual que mientras responde el chat */}
+          {generating && !hasContent
+            ? <ReportSkeleton/>
+            : <ReportEditor id={ids.editor} value={doc.html} onChange={handleHtmlChange} snippets={snippets} label={`Contenido de ${title || "el informe"}`} readOnly={chatSending || generating || isFinal}/>}
+          {generating && hasContent && <p className="-mt-2 text-xs text-text-muted" aria-live="polite">La IA está generando un borrador: el editor se desbloquea cuando termine.</p>}
           {chatSending && <p className="-mt-2 text-xs text-text-muted" aria-live="polite">La IA está editando el informe: el editor se desbloquea cuando termine.</p>}
 
           {saveError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">{saveError}</p>}
