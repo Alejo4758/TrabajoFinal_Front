@@ -24,6 +24,8 @@ import InviteAccept from './pages/IniviteAccept/InviteAccept';
 import BoardPreview from './pages/AT/BoardPreview/BoardPreview';
 import NetworkHome from './pages/Network/NetworkHome';
 import NetworkBoard from './pages/Network/NetworkBoard';
+import ForgotPassword from './Pages/ForgotPassword/ForgotPassword';
+import ResetPassword from './Pages/ResetPassword/ResetPassword';
 
 export default function App () {
   return (
@@ -34,12 +36,15 @@ export default function App () {
           <Route path='/' element={<Home/>}/>
           <Route path='/unauthorized' element={<Unauthorized/>}/>
           <Route path='/invitacion/:token' element={<InviteAccept/>}/>
+          {/* Enlace del correo de "olvidé mi contraseña". Pública como la invitación: el enlace puede abrirse con otra sesión iniciada */}
+          <Route path='/restablecer-contrasena/:token' element={<ResetPassword/>}/>
 
           {/* Solo visitantes: con sesión iniciada redirigen al inicio del rol */}
           <Route element={<GuestRoute/>}>
             <Route path='/login' element={<Login/>}/>
             <Route path='/registerAT' element={<RegisterAT/>}/>
             <Route path='/registerClient' element={<RegisterClient/>}/>
+            <Route path='/olvide-contrasena' element={<ForgotPassword/>}/>
           </Route>
 
           {/* Cualquier usuario con sesión. Todas estas páginas comparten la barra de navegación (AppLayout) */}

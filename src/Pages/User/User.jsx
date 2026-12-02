@@ -8,6 +8,7 @@ import Avatar from "../../components/Avatar/Avatar";
 import Pill from "../../components/AT/Pill/Pill";
 import { InfoRow } from "../../components/AT/InfoRow/InfoRow";
 import ProfessionalProfileSection from "../../components/ProfessionalProfileForm/ProfessionalProfileSection";
+import ChangePasswordSection from "../../components/ChangePasswordSection/ChangePasswordSection";
 
 const CARD = "rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8";
 
@@ -142,6 +143,8 @@ export default function User () {
                         <InfoRow label="Miembro desde">{user.createdAt && formatDateDetail (user.createdAt)}</InfoRow>
                     </dl>
                 </section>
+
+                <ChangePasswordSection/>
 
                 {profileAT && <ProfessionalProfileSection profileAT={profileAT}/>}
             </div>
