@@ -245,7 +245,7 @@ export default function Dashboard () {
               )}
             </section>
             <section className="rounded-xl border border-border bg-surface p-5">
-              <SectionHeader title="Notificaciones" subtitle="Novedades de tus acompañamientos" to="/at/notificaciones" linkLabel="Ver todas"/>
+              <SectionHeader title="Notificaciones" subtitle="Novedades de tus acompañamientos"/>
               <h3 id="notificaciones-titulo" className="sr-only">
                 Novedades
               </h3>
