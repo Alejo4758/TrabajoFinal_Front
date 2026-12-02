@@ -125,6 +125,11 @@ export default function Login () {
                       </button>
                     }
                   />
+                  <div className="mt-2 text-right">
+                    <Link to="/olvide-contrasena" className="text-sm font-medium text-primary hover:underline">
+                      ¿Olvidaste tu contraseña?
+                    </Link>
+                  </div>
                 </div>
                 <button type="submit" disabled={isLoading}
                   className={`cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-semibold text-white shadow-lg shadow-primary/20 transition focus:outline-none focus:ring-2 focus:ring-primary/30 ${
