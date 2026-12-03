@@ -150,23 +150,56 @@ export async function markAllNotificationsAsRead(userId) {
 }
 
 /**
- * Escucha las notificaciones nuevas del usuario en tiempo real.
+ * Marca como leídas las notificaciones del usuario que llevan a ese link
+ * (el usuario entró a la página). Devuelve { ids, unreadCount }.
+ */
+export async function markNotificationsAsReadByLink(userId, link) {
+  try {
+    const result = await request(
+      `/api/notifications/user/${encodeURIComponent(userId)}/read-by-link`,
+      { method: "PATCH", body: JSON.stringify({ link }) }
+    );
+
+    return {
+      data: result,
+      error: null,
+    };
+  } catch (error) {
+    return {
+      data: null,
+      error: error.message || "No se pudieron marcar las notificaciones como leídas.",
+    };
+  }
+}
+
+/**
+ * Escucha las notificaciones del usuario en tiempo real.
  * Une el socket al canal personal del usuario (y lo vuelve a unir después de
  * cada reconexión). Devuelve una función para cancelar la suscripción.
+ *
+ * onNotification(notification): llegó una notificación nueva, o una que ya
+ * existía y se actualizó (las del chat se agrupan por conversación: llega de
+ * nuevo con el mismo id).
+ * onRead({ ids, unreadCount }) (opcional): el servidor marcó notificaciones
+ * como leídas, por ejemplo al abrir el chat al que pertenecen.
  */
-export function subscribeToNotifications(userId, onNotification) {
+export function subscribeToNotifications(userId, onNotification, onRead) {
   const joinUserChannel = () => socket.emit("join_user_channel", userId);
 
-  // El socket es compartido con el chat y puede seguir unido al canal de una
-  // sesión anterior, por eso se descartan las notificaciones de otros usuarios.
+  // El socket puede seguir unido al canal de una sesión anterior,
+  // por eso se descartan los eventos de otros usuarios.
+  const isMine = (payload) => Number(payload?.userId) === Number(userId);
+
   const handleNotification = (notification) => {
-    if (Number(notification?.userId) === Number(userId)) {
-      onNotification(notification);
-    }
+    if (isMine(notification)) onNotification(notification);
+  };
+  const handleRead = (payload) => {
+    if (onRead && isMine(payload)) onRead(payload);
   };
 
   socket.on("connect", joinUserChannel);
   socket.on("new_notification", handleNotification);
+  socket.on("notifications_read", handleRead);
 
   if (socket.connected) {
     joinUserChannel();
@@ -177,5 +210,6 @@ export function subscribeToNotifications(userId, onNotification) {
   return () => {
     socket.off("connect", joinUserChannel);
     socket.off("new_notification", handleNotification);
+    socket.off("notifications_read", handleRead);
   };
 }
