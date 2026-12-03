@@ -15,6 +15,15 @@ const fetchConversations = (userId) =>
     .then((res) => res.json())
     .then((data) => (Array.isArray(data) ? data : []));
 
+// Guarda en el backend que el usuario ya vio la conversación hasta ahora:
+// de eso depende el contador de mensajes sin leer del dashboard
+const markConversationAsRead = (conversationId, userId) =>
+  fetch(`${API_URL}/api/conversations/${conversationId}/read`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  }).catch((err) => console.error("Error marcando la conversación como leída:", err));
+
 // La conversación con actividad más reciente va primero
 const sortByRecent = (conversations) =>
   [...conversations].sort(
@@ -189,6 +198,7 @@ export default function ChatPage() {
           ...prev.filter((m) => !history.some((h) => h.id === m.id)),
         ]);
         setLoadingMessages(false);
+        markConversationAsRead(activeId, myUserId);
       })
       .catch((err) => {
         console.error("Error cargando mensajes:", err);
@@ -198,7 +208,7 @@ export default function ChatPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeId]);
+  }, [activeId, myUserId]);
 
   // 5. Escuchar mensajes entrantes en tiempo real
   useEffect(() => {
@@ -212,6 +222,10 @@ export default function ChatPage() {
           if (prev.some((m) => m.id === newMessage.id)) return prev;
           return [...prev, newMessage];
         });
+        // Llegó mientras el chat está abierto: ya lo vio, no debe sumar como no leído
+        if (Number(newMessage.senderId) !== myUserId) {
+          markConversationAsRead(convId, myUserId);
+        }
       } else if (Number(newMessage.senderId) !== myUserId) {
         // B) Si es de otro chat, queda marcado como no leído
         setUnread((prev) => ({ ...prev, [convId]: (prev[convId] || 0) + 1 }));
