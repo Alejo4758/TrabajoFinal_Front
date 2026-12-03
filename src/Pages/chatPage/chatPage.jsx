@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { socket } from "../../lib/socket";
 import { useAuth } from "../../hooks/useAuth";
 import { subscribeToNotifications } from "../../services/notificationService";
@@ -10,10 +10,22 @@ import UserAvatar from "../../components/Avatar/Avatar";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
+// Parámetro de la URL con la conversación a abrir. Es el que usan los links de las notificaciones (chatLink en el back)
+const CONVERSATION_PARAM = "conversacion";
+
 const fetchConversations = (userId) =>
   fetch(`${API_URL}/api/users/${userId}/conversations`)
     .then((res) => res.json())
     .then((data) => (Array.isArray(data) ? data : []));
+
+// Guarda en el backend que el usuario ya vio la conversación hasta ahora:
+// de eso depende el contador de mensajes sin leer del dashboard
+const markConversationAsRead = (conversationId, userId) =>
+  fetch(`${API_URL}/api/conversations/${conversationId}/read`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId }),
+  }).catch((err) => console.error("Error marcando la conversación como leída:", err));
 
 // La conversación con actividad más reciente va primero
 const sortByRecent = (conversations) =>
@@ -101,18 +113,42 @@ export default function ChatPage() {
 
   const activeConv = conversations.find((conv) => conv.id === activeId) ?? null;
 
-  // 1. Conectar el socket al montar la página y cargar lista de conversaciones
+  // Conversación pedida por URL (/chat?conversacion=ID), por ejemplo desde una notificación
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedId = Number(searchParams.get(CONVERSATION_PARAM)) || null;
+
+  // Cambia la conversación abierta (solo el estado; la URL la actualiza quien llama si hace falta)
+  const selectConversation = (id) => {
+    setActiveId(id);
+    setMessages([]);
+    setLoadingMessages(true);
+    setSendError("");
+    setUnread((prev) => ({ ...prev, [id]: 0 }));
+  };
+
+  // Si la URL pide otra conversación (llegó una notificación estando ya en el chat, o la lista terminó de cargar), se abre.
+  // Se ajusta durante el render y no en un efecto, como recomienda React para estado derivado de props/URL
+  if (requestedId && requestedId !== activeId && conversations.some((conv) => conv.id === requestedId)) {
+    selectConversation(requestedId);
+  }
+
+  // 1. Conectar el socket al montar la página y cargar lista de conversaciones.
+  // Al salir NO se desconecta: el socket es compartido con la campana de notificaciones, que tiene que seguir
+  // recibiendo avisos en vivo en el resto de las páginas
   useEffect(() => {
     let cancelled = false;
 
-    socket.connect();
+    if (!socket.connected) socket.connect();
 
     fetchConversations(myUserId)
       .then((data) => {
         if (cancelled) return;
         setConversations(sortByRecent(data));
-        // En pantallas chicas se muestra primero la lista, sin abrir ningún chat
-        if (data.length > 0 && window.matchMedia("(min-width: 768px)").matches) {
+        // Si la URL pide una conversación que existe, la abre el ajuste de arriba.
+        // Si no, en pantallas chicas se muestra primero la lista, sin abrir ningún chat
+        const requested = Number(new URLSearchParams(window.location.search).get(CONVERSATION_PARAM));
+        const hasRequested = data.some((conv) => conv.id === requested);
+        if (!hasRequested && data.length > 0 && window.matchMedia("(min-width: 768px)").matches) {
           setActiveId(data[0].id);
           setLoadingMessages(true);
         }
@@ -125,7 +161,6 @@ export default function ChatPage() {
 
     return () => {
       cancelled = true;
-      socket.disconnect();
     };
   }, [myUserId]);
 
@@ -189,6 +224,7 @@ export default function ChatPage() {
           ...prev.filter((m) => !history.some((h) => h.id === m.id)),
         ]);
         setLoadingMessages(false);
+        markConversationAsRead(activeId, myUserId);
       })
       .catch((err) => {
         console.error("Error cargando mensajes:", err);
@@ -198,7 +234,7 @@ export default function ChatPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeId]);
+  }, [activeId, myUserId]);
 
   // 5. Escuchar mensajes entrantes en tiempo real
   useEffect(() => {
@@ -212,6 +248,10 @@ export default function ChatPage() {
           if (prev.some((m) => m.id === newMessage.id)) return prev;
           return [...prev, newMessage];
         });
+        // Llegó mientras el chat está abierto: ya lo vio, no debe sumar como no leído
+        if (Number(newMessage.senderId) !== myUserId) {
+          markConversationAsRead(convId, myUserId);
+        }
       } else if (Number(newMessage.senderId) !== myUserId) {
         // B) Si es de otro chat, queda marcado como no leído
         setUnread((prev) => ({ ...prev, [convId]: (prev[convId] || 0) + 1 }));
@@ -254,11 +294,9 @@ export default function ChatPage() {
 
   const openConversation = (id) => {
     if (id === activeId) return;
-    setActiveId(id);
-    setMessages([]);
-    setLoadingMessages(true);
-    setSendError("");
-    setUnread((prev) => ({ ...prev, [id]: 0 }));
+    selectConversation(id);
+    // La URL acompaña a la conversación abierta: así una notificación de este mismo chat la vuelve a abrir
+    setSearchParams({ [CONVERSATION_PARAM]: String(id) }, { replace: true });
   };
 
   // Solo se usa en pantallas chicas: vuelve de un chat a la lista
@@ -266,6 +304,7 @@ export default function ChatPage() {
     setActiveId(null);
     setMessages([]);
     setSendError("");
+    setSearchParams({}, { replace: true });
   };
 
   // 7. Enviar mensaje

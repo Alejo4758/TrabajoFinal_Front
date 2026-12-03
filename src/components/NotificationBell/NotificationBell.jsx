@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useNotifications } from "../../hooks/useNotifications";
 import { useAuth } from "../../hooks/useAuth";
 import { formatRelativeTime } from "../../utils/utils";
@@ -15,13 +15,17 @@ const TYPE_ICONS = {
     NETWORK_INVITE_ACCEPTED: "users",
     NETWORK_CONTRIBUTION: "chat",
     NETWORK_REPORT_SHARED: "plan",
+    NETWORK_PLAN_UPDATED: "plan",
+    NETWORK_ENCOUNTER_ADDED: "calendar",
 };
 
 export default function NotificationBell () {
     const navigate = useNavigate ();
     const userId = useAuth ().user?.id;
 
-    const { notifications, unreadCount, loading, error, reload, markAsRead, markAllAsRead } = useNotifications (userId);
+    // Con la ubicación, entrar a una página limpia las notificaciones que llevan a ella
+    const location = useLocation ();
+    const { notifications, unreadCount, loading, error, reload, markAsRead, markAllAsRead } = useNotifications (userId, location);
     const [open, setOpen] = useState (false);
     const containerRef = useRef (null);
 
