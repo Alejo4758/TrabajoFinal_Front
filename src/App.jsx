@@ -18,12 +18,12 @@ import Calendar from './Pages/Calendar/Calendar';
 import Unauthorized from './Pages/Unauthorized/Unauthorized';
 import NotFound from './Pages/404/404';
 import { ROLES } from './utils/constants';
-import PatientDetail from "./pages/AT/PatientDetail/PatientDetail";
+import PatientDetail from "./Pages/AT/PatientDetail/PatientDetail";
 import Patients from "./Pages/Patients/Patients";
-import InviteAccept from './pages/IniviteAccept/InviteAccept';
-import BoardPreview from './pages/AT/BoardPreview/BoardPreview';
-import NetworkHome from './pages/Network/NetworkHome';
-import NetworkBoard from './pages/Network/NetworkBoard';
+import InviteAccept from './Pages/IniviteAccept/InviteAccept';
+import BoardPreview from './Pages/AT/BoardPreview/BoardPreview';
+import NetworkHome from './Pages/Network/NetworkHome';
+import NetworkBoard from './Pages/Network/NetworkBoard';
 import ForgotPassword from './Pages/ForgotPassword/ForgotPassword';
 import ResetPassword from './Pages/ResetPassword/ResetPassword';
 
