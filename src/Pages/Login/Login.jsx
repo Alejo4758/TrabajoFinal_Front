@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useAuth } from '../../hooks/useAuth';
 import { EMAIL_REGEX } from '../../utils/constants';
 import FormField from '../../components/FormField/FormField';
@@ -19,8 +19,17 @@ function BrandMark({ className = 'h-11 w-11' }) {
   );
 }
 
+/* Aviso al volver del enlace del correo de verificación: el back redirige a /login?verificacion=ok | invalido | error */
+const VERIFICATION_NOTICES = {
+  ok: { tone: 'success', text: '¡Listo! Tu correo quedó confirmado. Ya podés iniciar sesión.' },
+  invalido: { tone: 'error', text: 'El enlace de verificación no es válido o ya venció. Si ya confirmaste tu correo, iniciá sesión normalmente.' },
+  error: { tone: 'error', text: 'No pudimos confirmar tu correo. Probá abrir el enlace de nuevo en unos minutos.' },
+};
+
 export default function Login () {
   const { login } = useAuth ();
+  const [searchParams] = useSearchParams ();
+  const verificationNotice = VERIFICATION_NOTICES[searchParams.get ('verificacion')];
 
   const [formData, setFormData] = useState ({ email: "", password: "" });
   const [error, setError] = useState (null);
@@ -98,6 +107,18 @@ export default function Login () {
             </div>
             <div className="rounded-3xl border border-border bg-surface p-6 shadow-xl shadow-primary/5 sm:p-8">
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                {verificationNotice && !error && (
+                  <div
+                    role={verificationNotice.tone === 'success' ? 'status' : 'alert'}
+                    className={`rounded-xl border p-3 text-center text-sm ${
+                      verificationNotice.tone === 'success'
+                        ? 'border-green-200 bg-green-50 text-green-700'
+                        : 'border-red-200 bg-red-50 text-red-600'
+                    }`}
+                  >
+                    {verificationNotice.text}
+                  </div>
+                )}
                 {error && (
                   <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-center text-sm text-red-600">
                     {error}
